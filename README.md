@@ -1,2 +1,3 @@
-# mfoudacollege-ctrl.github.io
-Personal website
+# Mariam Fouda
+
+Architecture portfolio: https://mariamfouda-studio.github.io/
