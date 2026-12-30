@@ -234,3 +234,8 @@ figcaption b { color: var(--ink); }
   .top nav { gap: .65rem; }
   .brand img { width: 2.9rem; }
 }
+/* On wide screens the menu sits over the room, so it darkens as the light comes in. */
+@media (min-width: 66.01rem) {
+  .top--over { transition: color .4s; }
+  .moves.opened .top--over { color: var(--navy); }
+}

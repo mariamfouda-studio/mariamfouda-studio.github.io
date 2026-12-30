@@ -128,6 +128,7 @@
       name.style.opacity = 1 - gone;
       name.style.visibility = gone === 1 ? 'hidden' : '';
       quote.style.opacity = soft((at - 0.62) / 0.36);
+      document.documentElement.classList.toggle('opened', at > 0.6);
     };
     // Runs on time, not on scroll distance, so it is one even movement.
     var move = function (now) {
@@ -234,6 +235,48 @@
       if (!e.repeat && atEnd() && (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ')) begin();
     });
     again.addEventListener('click', function (e) { e.preventDefault(); begin(); });
+
+    // A quick flick could carry the page past the entrance before it opens.
+    // So the first push down only opens the door, and the page waits until it has.
+    var entering = false, entered = 0, lastFlick = 0, startX = 0, startY = null;
+    var enter = function () {
+      entering = true;
+      entered = performance.now();
+      window.scrollTo({ top: 10, behavior: 'instant' });
+      onScroll();
+      var wait = function (now) {
+        var held = now - entered;
+        var settled = at === 1 && held > OPENING + 400 && now - lastFlick > 150;
+        if (settled || held > OPENING + 1200) entering = false;
+        else requestAnimationFrame(wait);
+      };
+      requestAnimationFrame(wait);
+    };
+    // True when this push belongs to the entrance and must not scroll the page.
+    var holds = function (down) {
+      if (still.matches || leaving) return false;
+      if (!entering && down && at < 1 && window.scrollY < 40) enter();
+      if (entering) lastFlick = performance.now();
+      return entering;
+    };
+    [door, document.querySelector('.top')].forEach(function (area) {
+      area.addEventListener('wheel', function (e) {
+        if (!e.ctrlKey && e.cancelable && holds(e.deltaY > 0)) e.preventDefault();
+      }, { passive: false });
+      area.addEventListener('touchstart', function (e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      }, { passive: true });
+      area.addEventListener('touchmove', function (e) {
+        if (startY === null || e.touches.length > 1 || !e.cancelable) return;
+        var up = startY - e.touches[0].clientY;
+        if (holds(up > 0 && up > Math.abs(e.touches[0].clientX - startX))) e.preventDefault();
+      }, { passive: false });
+    });
+    window.addEventListener('keydown', function (e) {
+      var down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+      if (down && !e.target.closest('a, button') && holds(true)) e.preventDefault();
+    });
   }
 
   // Links within a page scroll smoothly, but arriving from another page does not.
