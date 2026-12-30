@@ -107,7 +107,8 @@
     var quote = door.querySelector('.door__quote');
     var room = makeRoom(door.querySelector('.scene'), false);
     var end = makeRoom(document.querySelector('.contact .scene'), true);
-    var OPENING = 2000; // milliseconds for the door to open fully
+    var OPENING = 1300; // milliseconds for the entrance to open fully
+    var CLOSING = 2000; // milliseconds for the last door, back to the beginning
     var at = 0, goal = 0, last = 0, running = false;
 
     var soft = function (n) { n = Math.max(0, Math.min(1, n)); return n * n * (3 - 2 * n); };
@@ -192,7 +193,7 @@
       window.addEventListener('touchmove', hold, { passive: false });
       var step = function (now) {
         if (!landed) {
-          var t = Math.min(1, Math.max(0, now - started) / OPENING);
+          var t = Math.min(1, Math.max(0, now - started) / CLOSING);
           end.place(soft(t));
           words.style.opacity = again.style.opacity = 1 - soft(t / 0.25);
           veil.style.opacity = soft((t - 0.7) / 0.3);
@@ -238,7 +239,7 @@
 
     // A quick flick could carry the page past the entrance before it opens.
     // So the first push down only opens the door, and the page waits until it has.
-    var entering = false, entered = 0, lastFlick = 0, startX = 0, startY = null;
+    var entering = false, entered = 0, startX = 0, startY = null;
     var enter = function () {
       entering = true;
       entered = performance.now();
@@ -246,8 +247,9 @@
       onScroll();
       var wait = function (now) {
         var held = now - entered;
-        var settled = at === 1 && held > OPENING + 400 && now - lastFlick > 150;
-        if (settled || held > OPENING + 1200) entering = false;
+        // Phones wait a moment longer, because swipes often come in quick pairs.
+        var pause = startY === null ? 0 : 500;
+        if (at === 1 && held > OPENING + pause || held > OPENING + 800) entering = false;
         else requestAnimationFrame(wait);
       };
       requestAnimationFrame(wait);
@@ -256,7 +258,6 @@
     var holds = function (down) {
       if (still.matches || leaving) return false;
       if (!entering && down && at < 1 && window.scrollY < 40) enter();
-      if (entering) lastFlick = performance.now();
       return entering;
     };
     [door, document.querySelector('.top')].forEach(function (area) {
