@@ -180,6 +180,7 @@ figcaption b { color: var(--ink); }
 .now h3 { font-size: 1.55rem; color: var(--glow); margin-bottom: .5rem; }
 .now > .say { color: var(--light); margin: 3rem 0 .6rem; }
 .cv-title { font-size: clamp(2.75rem, 7vw, 5.5rem); color: var(--copper); max-width: 88rem; margin: 0 auto; padding: clamp(2.5rem, 5vw, 4.5rem) var(--pad) 0; }
+.cv-status { font-size: 1.2rem; max-width: 88rem; margin: 0 auto; padding: 1.25rem var(--pad) 0; }
 .cv { display: grid; grid-template-columns: 1fr 1.7fr; gap: 0 clamp(2rem, 6vw, 6rem); padding: clamp(3rem, 6vw, 5rem) var(--pad); max-width: 88rem; margin: 0 auto; }
 .cv section { margin-bottom: 2.75rem; }
 .cv h2 { font-size: 1.9rem; color: var(--copper); margin-bottom: .9rem; }
